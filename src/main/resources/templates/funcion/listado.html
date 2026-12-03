@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+   xmlns:th="http://www.thymeleaf.org"
+   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+  <head th:replace="~{general/fragmentos :: head}"/>
+  <body>
+    <header th:replace="~{general/fragmentos :: header}"/>
+    <main class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="titulo-seccion mb-0">Funciones</h1>
+        <button type="button" class="btn btn-cine" data-bs-toggle="modal" data-bs-target="#modalFuncion">
+          <i class="fas fa-plus"></i> Agregar función</button>
+      </div>
+      <section th:replace="~{general/fragmentos :: avisos}"/>
+      <div class="row g-4">
+        <div class="col-lg-9">
+          <div class="table-responsive">
+            <table class="table tabla-cine align-middle">
+              <thead>
+                <tr><th>#</th><th>Película</th><th>Sala</th><th>Fecha y
+                    hora</th><th>Precio</th><th>Capacidad</th><th>Estado</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="f : ${funciones}">
+                  <td>[[${f.id}]]</td>
+                  <td>[[${f.pelicula.titulo}]]</td>
+                  <td>[[${f.sala}]]</td>
+                  <td>[[${#temporals.format(f.fechaHora, 'dd/MM/yyyy HH:mm')}]]</td>
+                  <td>₡[[${#numbers.formatDecimal(f.precio, 1, 'COMMA', 2, 'POINT')}]]</td>
+                  <td>[[${f.capacidad}]]</td>
+                  <td><span class="badge"
+                      th:classappend="${f.activa} ? 'etiqueta-activa' : 'etiqueta-inactiva'"
+                       th:text="${f.activa} ? 'Activa' : 'Inactiva'"></span></td>
+                  <td>
+                    <div class="d-flex gap-2">
+                    <a th:href="@{/funcion/modificar/{id}(id=${f.id})}" class="btn btn-sm btn-cine-oscuro">
+                      <i class="fas fa-pencil"></i> Editar</a>
+                    <form method="post" th:action="@{/funcion/desactivar}" th:if="${f.activa}">
+                      <input type="hidden" name="idFuncion" th:value="${f.id}"/>
+                      <button type="submit" class="btn btn-sm btn-cine"><i class="fas fa-power-off"></i>
+                          Desactivar</button>
+                    </form>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="card tarjeta-resumen text-center">
+            <div class="card-body">
+              <h3 class="h5">Total de funciones</h3>
+              <p class="fs-2 mb-0"><i class="fas fa-clapperboard"></i> [[${totalFunciones}]]</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <div class="modal fade" id="modalFuncion" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="fas fa-clapperboard"></i> Nueva función</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form method="post" th:action="@{/funcion/guardar}" th:object="${funcion}">
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label">Película</label>
+                <select class="form-select" name="pelicula.id" required>
+                  <option th:each="p : ${peliculas}" th:value="${p.id}" th:text="${p.titulo}"></option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Sala</label>
+                <input type="text" class="form-control" th:field="*{sala}" maxlength="50" required/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Fecha y hora</label>
+                <input type="datetime-local" class="form-control" th:field="*{fechaHora}" required/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Precio (₡)</label>
+                <input type="number" class="form-control" th:field="*{precio}" min="0" step="0.01"
+                    required/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Capacidad</label>
+                <input type="number" class="form-control" th:field="*{capacidad}" min="1" required/>
+              </div>
+              <div class="form-check">
+                <input type="checkbox" class="form-check-input" th:field="*{activa}"/>
+                <label class="form-check-label" th:for="${#ids.prev('activa')}">Activa</label>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-cine-borde" data-bs-dismiss="modal">Cerrar</button>
+              <button type="submit" class="btn btn-cine"><i class="fas fa-floppy-disk"></i> Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <footer th:replace="~{general/fragmentos :: footer}"/>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+   xmlns:th="http://www.thymeleaf.org"
+   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+  <head th:replace="~{general/fragmentos :: head}"/>
+  <body>
+    <header th:replace="~{general/fragmentos :: header}"/>
+    <main class="container py-4">
+      <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+          <h1 class="titulo-seccion mb-4">Contacto</h1>
+          <section th:replace="~{general/fragmentos :: avisos}"/>
+          <form method="post" th:action="@{/contacto/enviar}" th:object="${contacto}"
+              class="card tarjeta-cine p-4" novalidate>
+            <div class="mb-3">
+              <label for="nombre" class="form-label">Nombre</label>
+              <input type="text" class="form-control" th:field="*{nombre}"/>
+              <div class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+            </div>
+            <div class="mb-3">
+              <label for="correo" class="form-label">Correo</label>
+              <input type="email" class="form-control" th:field="*{correo}"/>
+              <div class="error-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
+            </div>
+            <div class="mb-3">
+              <label for="asunto" class="form-label">Asunto</label>
+              <input type="text" class="form-control" th:field="*{asunto}"/>
+              <div class="error-campo" th:if="${#fields.hasErrors('asunto')}" th:errors="*{asunto}"></div>
+            </div>
+            <div class="mb-3">
+              <label for="mensaje" class="form-label">Mensaje</label>
+              <textarea class="form-control" rows="5" th:field="*{mensaje}"></textarea>
+              <div class="error-campo" th:if="${#fields.hasErrors('mensaje')}" th:errors="*{mensaje}"></div>
+            </div>
+            <button type="submit" class="btn btn-cine"><i class="fas fa-paper-plane"></i> Enviar
+                mensaje</button>
+          </form>
+        </div>
+      </div>
+    </main>
+    <footer th:replace="~{general/fragmentos :: footer}"/>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+   xmlns:th="http://www.thymeleaf.org"
+   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+  <head th:replace="~{general/fragmentos :: head}"/>
+  <body>
+    <header th:replace="~{general/fragmentos :: header}"/>
+    <main class="container py-5">
+      <div class="row">
+        <div class="col-md-6 col-lg-4 offset-md-3 offset-lg-4">
+          <div class="card tarjeta-cine">
+            <div class="card-header text-center"><h2 class="h4 mb-0"><i class="fas fa-right-to-bracket"></i>
+                Iniciar sesión</h2></div>
+            <div class="card-body">
+              <div th:if="${param.error != null}" class="alert aviso-error">Credenciales inválidas o cuenta
+                  desactivada.</div>
+              <div th:if="${param.logout != null}" class="alert aviso-exito">Sesión cerrada
+                  correctamente.</div>
+              <div th:if="${param.registrado != null}" class="alert aviso-exito">Cuenta creada. Ya puede
+                  iniciar sesión.</div>
+              <form method="post" th:action="@{/login}">
+                <div class="mb-3">
+                  <label for="username" class="form-label">Correo</label>
+                  <input class="form-control" id="username" type="email" name="username" required/>
+                </div>
+                <div class="mb-3">
+                  <label for="password" class="form-label">Contraseña</label>
+                  <input class="form-control" id="password" type="password" name="password" required/>
+                </div>
+                <div class="d-grid gap-2">
+                  <button class="btn btn-cine" type="submit"><i class="fas fa-right-to-bracket"></i>
+                      Entrar</button>
+                  <a th:href="@{/registro/nuevo}" class="btn btn-cine-borde"><i
+                      class="fas fa-user-plus"></i> Crear cuenta</a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer th:replace="~{general/fragmentos :: footer}"/>
+  </body>
+</html>

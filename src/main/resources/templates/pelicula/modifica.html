@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+   xmlns:th="http://www.thymeleaf.org"
+   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+  <head th:replace="~{general/fragmentos :: head}"/>
+  <body>
+    <header th:replace="~{general/fragmentos :: header}"/>
+    <main class="container py-4">
+      <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+          <h1 class="titulo-seccion mb-4">Editar película</h1>
+          <form method="post" th:action="@{/pelicula/guardar}" th:object="${pelicula}"
+              class="card tarjeta-cine p-4" novalidate>
+            <input type="hidden" th:field="*{id}"/>
+            <div class="mb-3">
+              <label class="form-label">Título</label>
+              <input type="text" class="form-control" th:field="*{titulo}"/>
+              <div class="error-campo" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Género</label>
+              <input type="text" class="form-control" th:field="*{genero}"/>
+              <div class="error-campo" th:if="${#fields.hasErrors('genero')}" th:errors="*{genero}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Duración (min)</label>
+              <input type="number" class="form-control" th:field="*{duracionMin}"/>
+              <div class="error-campo" th:if="${#fields.hasErrors('duracionMin')}"
+                  th:errors="*{duracionMin}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Sinopsis</label>
+              <textarea class="form-control" rows="4" th:field="*{sinopsis}"></textarea>
+              <div class="error-campo" th:if="${#fields.hasErrors('sinopsis')}"
+                  th:errors="*{sinopsis}"></div>
+            </div>
+            <div class="form-check mb-3">
+              <input type="checkbox" class="form-check-input" th:field="*{activa}"/>
+              <label class="form-check-label" th:for="${#ids.prev('activa')}">Activa</label>
+            </div>
+            <div class="d-flex gap-2">
+              <a th:href="@{/pelicula/listado}" class="btn btn-cine-borde"><i class="fas fa-arrow-left"></i>
+                  Regresar</a>
+              <button type="submit" class="btn btn-cine"><i class="fas fa-floppy-disk"></i> Guardar
+                  cambios</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+    <footer th:replace="~{general/fragmentos :: footer}"/>
+  </body>
+</html>

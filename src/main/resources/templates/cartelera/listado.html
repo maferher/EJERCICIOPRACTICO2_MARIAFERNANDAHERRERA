@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+   xmlns:th="http://www.thymeleaf.org"
+   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+  <head th:replace="~{general/fragmentos :: head}"/>
+  <body>
+    <header th:replace="~{general/fragmentos :: header}"/>
+    <main class="container py-4">
+      <h1 class="titulo-seccion mb-4">Cartelera</h1>
+      <section th:replace="~{general/fragmentos :: avisos}"/>
+      <form method="get" th:action="@{/cartelera/listado}" class="card tarjeta-cine p-3 mb-4">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label for="fechaInicio" class="form-label">Desde</label>
+            <input type="date" class="form-control" id="fechaInicio" name="fechaInicio"
+                th:value="${fechaInicio}"/>
+          </div>
+          <div class="col-md-3">
+            <label for="fechaFin" class="form-label">Hasta</label>
+            <input type="date" class="form-control" id="fechaFin" name="fechaFin" th:value="${fechaFin}"/>
+          </div>
+          <div class="col-md-2">
+            <label for="generoSeleccionado" class="form-label">Género</label>
+            <select class="form-select" id="generoSeleccionado" name="generoSeleccionado">
+              <option value="">Todos</option>
+              <option th:each="g : ${generos}" th:value="${g}" th:text="${g}"
+                  th:selected="${g == generoSeleccionado}"></option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label for="textoBusqueda" class="form-label">Título</label>
+            <input type="text" class="form-control" id="textoBusqueda" name="textoBusqueda"
+               th:value="${textoBusqueda}" placeholder="Buscar..."/>
+          </div>
+          <div class="col-md-2 d-grid gap-2">
+            <button type="submit" class="btn btn-cine"><i class="fas fa-filter"></i> Filtrar</button>
+            <a th:href="@{/cartelera/listado}" class="btn btn-cine-borde">Limpiar</a>
+          </div>
+        </div>
+      </form>
+      <div class="row g-4" th:if="${!listaFunciones.empty}">
+        <div class="col-md-6 col-lg-4" th:each="f : ${listaFunciones}">
+          <div class="card tarjeta-cine h-100">
+            <div class="card-header">
+              <h5 class="mb-0" th:text="${f.pelicula.titulo}"></h5>
+            </div>
+            <div class="card-body">
+              <span class="badge etiqueta-activa" th:text="${f.pelicula.genero}"></span>
+              <span class="badge etiqueta-inactiva">[[${f.pelicula.duracionMin}]] min</span>
+              <p class="mt-2" th:text="${f.pelicula.sinopsis}"></p>
+              <ul class="list-unstyled mb-3">
+                <li><i class="fas fa-calendar"></i>
+                    [[${#temporals.format(f.fechaHora, 'dd/MM/yyyy HH:mm')}]]</li>
+                <li><i class="fas fa-door-open"></i> [[${f.sala}]]</li>
+                <li><i class="fas fa-money-bill"></i>
+                    ₡[[${#numbers.formatDecimal(f.precio, 1, 'COMMA', 2, 'POINT')}]]</li>
+                <li><i class="fas fa-chair"></i> Disponibles: <strong>[[${cuposDisponibles[f.id]}]]</strong>
+                    de [[${f.capacidad}]]</li>
+              </ul>
+              <div sec:authorize="hasRole('USUARIO')">
+                <form method="post" th:action="@{/reserva/crear}" class="d-flex gap-2"
+                   th:if="${cuposDisponibles[f.id] > 0}">
+                  <input type="hidden" name="idFuncion" th:value="${f.id}"/>
+                  <input type="number" class="form-control" name="entradasPedidas" value="1" min="1"
+                     th:max="${cuposDisponibles[f.id]}" required/>
+                  <button type="submit" class="btn btn-cine text-nowrap"><i class="fas fa-ticket"></i>
+                      Reservar</button>
+                </form>
+                <span class="badge etiqueta-inactiva" th:if="${cuposDisponibles[f.id] <= 0}">Agotada</span>
+              </div>
+              <div sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}" class="btn btn-cine-borde w-100">Inicie sesión para reservar</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="text-center" th:if="${listaFunciones.empty}">No hay funciones que coincidan con la
+          búsqueda.</p>
+    </main>
+    <footer th:replace="~{general/fragmentos :: footer}"/>
+  </body>
+</html>

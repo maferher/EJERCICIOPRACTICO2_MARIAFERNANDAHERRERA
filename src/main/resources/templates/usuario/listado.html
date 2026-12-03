@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+   xmlns:th="http://www.thymeleaf.org"
+   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+  <head th:replace="~{general/fragmentos :: head}"/>
+  <body>
+    <header th:replace="~{general/fragmentos :: header}"/>
+    <main class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="titulo-seccion mb-0">Usuarios</h1>
+        <button type="button" class="btn btn-cine" data-bs-toggle="modal" data-bs-target="#modalUsuario">
+          <i class="fas fa-user-plus"></i> Agregar usuario</button>
+      </div>
+      <section th:replace="~{general/fragmentos :: avisos}"/>
+      <div class="row g-4">
+        <div class="col-lg-9">
+          <div class="table-responsive">
+            <table class="table tabla-cine align-middle">
+              <thead>
+                <tr><th>#</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="u : ${usuarios}">
+                  <td>[[${u.id}]]</td>
+                  <td>[[${u.nombre}]]</td>
+                  <td>[[${u.email}]]</td>
+                  <td>[[${u.rol.nombre}]]</td>
+                  <td><span class="badge"
+                      th:classappend="${u.activo} ? 'etiqueta-activa' : 'etiqueta-inactiva'"
+                       th:text="${u.activo} ? 'Activo' : 'Inactivo'"></span></td>
+                  <td>
+                    <div class="d-flex gap-2">
+                    <a th:href="@{/usuario/modificar/{id}(id=${u.id})}" class="btn btn-sm btn-cine-oscuro">
+                      <i class="fas fa-pencil"></i> Editar</a>
+                    <form method="post" th:action="@{/usuario/desactivar}" th:if="${u.activo}">
+                      <input type="hidden" name="idUsuario" th:value="${u.id}"/>
+                      <button type="submit" class="btn btn-sm btn-cine"><i class="fas fa-user-slash"></i>
+                          Desactivar</button>
+                    </form>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="card tarjeta-resumen text-center">
+            <div class="card-body">
+              <h3 class="h5">Total de usuarios</h3>
+              <p class="fs-2 mb-0"><i class="fas fa-users"></i> [[${totalUsuarios}]]</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <div class="modal fade" id="modalUsuario" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="fas fa-user-plus"></i> Nuevo usuario</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form method="post" th:action="@{/usuario/guardar}" th:object="${usuario}">
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label">Nombre</label>
+                <input type="text" class="form-control" th:field="*{nombre}" maxlength="150" required/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Correo</label>
+                <input type="email" class="form-control" th:field="*{email}" maxlength="200" required/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Contraseña</label>
+                <input type="password" class="form-control" name="password" minlength="8" required/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Rol</label>
+                <select class="form-select" name="rol.id" required>
+                  <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.nombre}"></option>
+                </select>
+              </div>
+              <div class="form-check">
+                <input type="checkbox" class="form-check-input" th:field="*{activo}"/>
+                <label class="form-check-label" th:for="${#ids.prev('activo')}">Activo</label>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-cine-borde" data-bs-dismiss="modal">Cerrar</button>
+              <button type="submit" class="btn btn-cine"><i class="fas fa-floppy-disk"></i> Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <footer th:replace="~{general/fragmentos :: footer}"/>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+   xmlns:th="http://www.thymeleaf.org"
+   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+  <head th:replace="~{general/fragmentos :: head}"/>
+  <body>
+    <header th:replace="~{general/fragmentos :: header}"/>
+    <section class="encabezado-cine py-5">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-5">
+            <h1 class="display-5 fw-bold">Bienvenido a Cine Luciérnaga</h1>
+            <p class="lead">Consulte la cartelera, reserve sus entradas y disfrute la función.</p>
+            <a th:href="@{/cartelera/listado}" class="btn btn-cine btn-lg"><i class="fas fa-ticket"></i> Ver
+                cartelera</a>
+          </div>
+          <div class="col-lg-7">
+            <div class="ratio ratio-16x9 marco-trailer">
+              <iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ"
+                  title="Tráiler destacado"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope;
+                      picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <main class="container py-4">
+      <h2 class="titulo-seccion mb-4">Próximas funciones</h2>
+      <div class="row g-3" th:if="${!proximasFunciones.empty}">
+        <div class="col-md-4" th:each="f : ${proximasFunciones}">
+          <div class="card tarjeta-cine h-100">
+            <div class="card-body">
+              <h5 class="card-title" th:text="${f.pelicula.titulo}"></h5>
+              <span class="badge etiqueta-activa" th:text="${f.pelicula.genero}"></span>
+              <p class="mt-2 mb-1"><i class="fas fa-calendar"></i>
+                  [[${#temporals.format(f.fechaHora, 'dd/MM/yyyy HH:mm')}]]</p>
+              <p class="mb-0"><i class="fas fa-door-open"></i> [[${f.sala}]]</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p th:if="${proximasFunciones.empty}">No hay funciones programadas por ahora.</p>
+    </main>
+    <footer th:replace="~{general/fragmentos :: footer}"/>
+  </body>
+</html>

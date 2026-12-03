@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+   xmlns:th="http://www.thymeleaf.org"
+   xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+  <head th:replace="~{general/fragmentos :: head}"/>
+  <body>
+    <header th:replace="~{general/fragmentos :: header}"/>
+    <main class="container py-4">
+      <h1 class="titulo-seccion mb-4">Mis reservas</h1>
+      <section th:replace="~{general/fragmentos :: avisos}"/>
+      <div class="card tarjeta-cine mb-4" th:if="${reservaDetalle != null}">
+        <div class="card-header">Detalle de la reserva #[[${reservaDetalle.id}]]</div>
+        <div class="card-body">
+          <p class="mb-1"><strong>Película:</strong> [[${reservaDetalle.funcion.pelicula.titulo}]]</p>
+          <p class="mb-1"><strong>Sala:</strong> [[${reservaDetalle.funcion.sala}]]</p>
+          <p class="mb-1"><strong>Función:</strong>
+              [[${#temporals.format(reservaDetalle.funcion.fechaHora, 'dd/MM/yyyy HH:mm')}]]</p>
+          <p class="mb-1"><strong>Entradas:</strong> [[${reservaDetalle.cantidad}]]</p>
+          <p class="mb-1" th:with="totalReserva=${reservaDetalle.funcion.precio * reservaDetalle.cantidad}">
+              <strong>Total:</strong> ₡[[${#numbers.formatDecimal(totalReserva, 1, 'COMMA', 2, 'POINT')}]]</p>
+          <p class="mb-0"><strong>Estado:</strong> [[${reservaDetalle.estado}]]</p>
+        </div>
+      </div>
+      <div class="table-responsive" th:if="${!misReservas.empty}">
+        <table class="table tabla-cine align-middle">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Película</th>
+              <th>Sala</th>
+              <th>Función</th>
+              <th>Entradas</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="r : ${misReservas}">
+              <td>[[${r.id}]]</td>
+              <td>[[${r.funcion.pelicula.titulo}]]</td>
+              <td>[[${r.funcion.sala}]]</td>
+              <td>[[${#temporals.format(r.funcion.fechaHora, 'dd/MM/yyyy HH:mm')}]]</td>
+              <td>[[${r.cantidad}]]</td>
+              <td>₡[[${#numbers.formatDecimal(r.funcion.precio * r.cantidad, 1, 'COMMA', 2, 'POINT')}]]</td>
+              <td>
+                <span class="badge"
+                    th:classappend="${r.estado == 'CONFIRMADA'} ? 'etiqueta-activa' : 'etiqueta-inactiva'"
+                   th:text="${r.estado}"></span>
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                <a th:href="@{/reserva/detalle/{id}(id=${r.id})}" class="btn btn-sm btn-cine-oscuro"><i
+                    class="fas fa-eye"></i> Ver</a>
+                <form method="post" th:action="@{/reserva/cancelar}"
+                   th:if="${r.estado == 'CONFIRMADA' and r.funcion.fechaHora.isAfter(ahora)}">
+                  <input type="hidden" name="idReserva" th:value="${r.id}"/>
+                  <button type="submit" class="btn btn-sm btn-cine"
+                      onclick="return confirm('¿Desea cancelar esta reserva?');">
+                    <i class="fas fa-xmark"></i> Cancelar</button>
+                </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-center" th:if="${misReservas.empty}">Aún no tiene reservas.
+        <a th:href="@{/cartelera/listado}">Ver cartelera</a></p>
+    </main>
+    <footer th:replace="~{general/fragmentos :: footer}"/>
+  </body>
+</html>
